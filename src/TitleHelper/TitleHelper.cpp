@@ -169,7 +169,21 @@ bool TitleHelper::set_ogx_titles_online(ExeTool& exe_tool)
         return false;
     }
 
-    nlohmann::json json = nlohmann::json::parse(json_string);
+    if (json_string.empty())
+    {
+        return false;
+    }
+
+    nlohmann::json json;
+    try
+    {
+        json = nlohmann::json::parse(json_string);
+    }
+    catch (const std::exception& e)
+    {
+        XGDLog(Error) << "Failed to parse OGX title database JSON: " << e.what() << XGDLog::Endl;
+        return false;
+    }
 
     std::stringstream title_id_ss;
     title_id_ss << std::hex << std::setw(8) << std::setfill('0') << std::uppercase << exe_tool.xbe_cert().title_id;
@@ -384,16 +398,28 @@ std::string TitleHelper::unity_query(const std::string& title_id)
 
 std::string TitleHelper::unity_parse_json(const std::string& json_response) 
 {
-    auto json = nlohmann::json::parse(json_response);
-
-    if (json.contains("MediaIDS") && !json["MediaIDS"].empty()) 
+    if (json_response.empty())
     {
-        auto updates = json["MediaIDS"][0]["Updates"];
+        return "Error";
+    }
 
-        if (!updates.empty() && updates[0].contains("Name")) 
+    try
+    {
+        auto json = nlohmann::json::parse(json_response);
+
+        if (json.contains("MediaIDS") && !json["MediaIDS"].empty()) 
         {
-            return updates[0]["Name"].get<std::string>();
+            auto updates = json["MediaIDS"][0]["Updates"];
+
+            if (!updates.empty() && updates[0].contains("Name")) 
+            {
+                return updates[0]["Name"].get<std::string>();
+            }
         }
+    }
+    catch (const std::exception& e)
+    {
+        XGDLog(Error) << "Failed to parse Unity JSON response: " << e.what() << XGDLog::Endl;
     }
     return "Error";
 }

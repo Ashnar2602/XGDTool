@@ -19,6 +19,8 @@ Version 1.4.4 brings dedicated **XEX/XBE Folder-to-ISO** (and GoD/CCI/CSO/ZAR) c
   - Added `--iso` as an alias for `--xiso` and explicit error reporting when no valid input files or XEX folders are found.
   - Added `InputHelper::normalize_input_path()` to strip trailing directory slashes (fixing empty `.iso` filenames caused by shell tab-completion).
   - Added automatic parent-directory resolution when a `.xex` file is passed directly, 2-level nested XEX directory discovery in batch folders, safe `remove_duplicate_infos()` / `is_batch_dir()` guards, and output redirection when the destination directory is inside the source XEX folder.
+- **Online Title Lookup Fallback (`src/TitleHelper/TitleHelper.cpp`)**:
+  - Guarded `nlohmann::json::parse()` in `unity_parse_json()` and `set_ogx_titles_online()` against empty responses and JSON parse errors so network timeouts gracefully fall back to offline title naming instead of aborting conversion.
 - **Desktop Localization (`languages/*.xml`, `src/Utils/EmbeddedLanguages.h`)**:
   - Added translations across all 6 desktop languages (EN, IT, DE, ES, FR, PT) and regenerated embedded language headers.
 
